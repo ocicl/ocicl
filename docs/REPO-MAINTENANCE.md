@@ -993,7 +993,10 @@ fulfill a request:
 7. Verify the package is actually available. A successful workflow run
    does not guarantee the artifact was published — the update-check
    stage may have passed with "No update needed" without triggering a
-   build (see "Creating a new repo" above for why this happens).
+   build (see "Creating a new repo" above for why this happens). If
+   the first build failed, set the commit back to `0000000` after you
+   fix the cause (see "A failed first build leaves the real hash in
+   README.org" below).
    ```bash
    # Check that the OCI artifact exists
    $ gh api orgs/ocicl/packages/container/<system-name>
@@ -1075,6 +1078,20 @@ $ gh api orgs/ocicl/packages/container/<system-name>
 ```
 
 A 404 confirms the artifact was never published.
+
+### A failed first build leaves the real hash in README.org
+
+When a build fails, the update-check stage still commits the new
+upstream hash to README.org ("Update commit hash to ..."). A new repo
+that starts with `0000000` and fails its first build now has the real
+upstream hash. Fix the cause of the failure (for example, add a
+missing native library to the ocicl-sandbox Dockerfile), and the next
+run still reports "No update needed" and does not build. The run
+shows as successful, but nothing is published.
+
+After you fix the cause, pull the repo, set the commit back to
+`0000000` and push again, as in the section above. A
+`workflow_dispatch` run by itself is not enough.
 
 ### Workflow disabled due to inactivity
 
